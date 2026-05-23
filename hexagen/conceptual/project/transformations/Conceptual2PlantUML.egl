@@ -1,0 +1,86 @@
+[%
+// ========================================
+// OPERACIONES AUXILIARES (EOL puro)
+// ========================================
+
+operation String getMarker(required : Boolean) {
+  if (required) return "*";
+  return "o";
+}
+
+operation String formatParams(params : Sequence(conceptual::Parameter)) {
+  var result = "";
+  var sep = "";
+  for (p in params) {
+    result = result + sep + p.name + ":" + p.type;
+    sep = ", ";
+  }
+  return result;
+}
+
+operation String getArrow(type : String) {
+  if (type == "composition") return "*--";
+  if (type == "aggregation") return "o--";
+  if (type == "inheritance") return "<|--";
+  return "--";
+}
+%]
+
+@startuml
+title Arquitectura Conceptual - [%= domain.name %]
+footer Generado con EGL
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+package "[%= domain.name %]" as ROOT {
+[% for (subDomain in domain.subDomains) { %]
+  package "[%= subDomain.name %]" as SD_[%= subDomain.name %] {
+    [% for (concept in subDomain.concepts) { %]
+    rectangle "[%= concept.name %]" as C_[%= concept.name %] <<Concept>> {
+      [% for (attr in concept.attributes) { %]
+      --
+      [%= getMarker(attr.required) %] [%= attr.name %] : [%= attr.type %]
+      [% } %]
+    }
+    [% } %]
+    [% for (vo in subDomain.valueObjects) { %]
+    rectangle "[%= vo.name %]" as VO_[%= vo.name %] <<ValueObject>> {
+      [% for (attr in vo.attributes) { %]
+      --
+      [%= getMarker(attr.required) %] [%= attr.name %] : [%= attr.type %]
+      [% } %]
+    }
+    [% } %]
+    [% for (service in subDomain.businessServices) { %]
+    component "[%= service.name %]" as S_[%= service.name %] <<BusinessService>> {
+      [% for (op in service.operations) { %]
+      --
+      + [%= op.returnType %] [%= op.name %]([%= formatParams(op.parameters) %])
+      [% } %]
+    }
+    [% } %]
+  }
+[% } %]
+
+[% for (subDomain in domain.subDomains) { %]
+  [% for (rel in subDomain.relationships) { %]
+    [%= "C_" + rel.source.name %] [%= getArrow(rel.type) %] [%= "C_" + rel.target.name %] : [%= rel.type %]
+  [% } %]
+[% } %]
+
+[% for (subDomain in domain.subDomains) { %]
+  [% for (service in subDomain.businessServices) { %]
+    [% for (concept in service.concepts) { %]
+      S_[%= service.name %] ..> C_[%= concept.name %] : <<uses>>
+    [% } %]
+  [% } %]
+[% } %]
+}
+
+legend right
+  <color:#FFE6CC><b>Concept</b></color> : Entidad
+  <color:#E6F3FF><b>ValueObject</b></color> : Valor
+  <color:#E8F5E9><b>BusinessService</b></color> : Servicio
+endlegend
+
+@enduml

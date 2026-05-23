@@ -1,0 +1,20 @@
+pre {
+  var outputDir = "output/diagrams/";
+  var extension = ".puml";
+}
+
+rule GenerateConceptualDiagram
+  transform domain : conceptual::Domain {
+    
+  template = "Conceptual2PlantUML.egl";
+  target = outputDir + domain.name + "_Conceptual" + extension;
+  parameters ::= Map {
+    "domain" = domain
+  };
+  
+  ("Generado: " + target).println();
+}
+
+post {
+  ("Generacion completada.").println();
+}

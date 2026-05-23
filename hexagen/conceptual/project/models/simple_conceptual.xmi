@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<conceptual:Domain 
+  xmi:version="2.0" 
+  xmlns:xmi="http://www.omg.org/XMI" 
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:conceptual="http://www.hexagen.org/conceptual" 
+  xsi:schemaLocation="http://www.hexagen.org/conceptual hexagenModel.ecore"
+  name="LibrarySystem">
+  
+  <!-- Subdominio: Gestión de Préstamos -->
+  <subDomains name="LoanManagement">
+    
+    <!-- Concept: Book -->
+    <concepts name="Book">
+      <attributes name="isbn" type="String" required="true"/>
+      <attributes name="title" type="String" required="true"/>
+      <attributes name="author" type="String" required="true"/>
+      <attributes name="publicationYear" type="Integer" required="false"/>
+      <attributes name="status" type="BookStatus" required="true"/>
+    </concepts>
+    
+    <!-- Concept: User -->
+    <concepts name="User">
+      <attributes name="userId" type="String" required="true"/>
+      <attributes name="name" type="String" required="true"/>
+      <attributes name="email" type="String" required="true"/>
+      <attributes name="membershipDate" type="LocalDate" required="true"/>
+    </concepts>
+    
+    <!-- Concept: Loan -->
+    <concepts name="Loan">
+      <attributes name="loanId" type="String" required="true"/>
+      <attributes name="loanDate" type="LocalDate" required="true"/>
+      <attributes name="dueDate" type="LocalDate" required="true"/>
+      <attributes name="returnDate" type="LocalDate" required="false"/>
+    </concepts>
+    
+    <!-- Relationships -->
+    <relationships name="loan_references_book" type="association">
+      <source href="#//subDomains.0/concepts.0"/>
+      <target href="#//subDomains.0/concepts.2"/>
+    </relationships>
+    
+    <relationships name="loan_references_user" type="association">
+      <source href="#//subDomains.0/concepts.1"/>
+      <target href="#//subDomains.0/concepts.2"/>
+    </relationships>
+    
+    <!-- BusinessService: LoanService -->
+    <businessServices name="LoanService">
+      <operations name="borrowBook" returnType="Loan">
+        <parameters name="userId" type="String" required="true"/>
+        <parameters name="isbn" type="String" required="true"/>
+      </operations>
+      <operations name="returnBook" returnType="Boolean">
+        <parameters name="loanId" type="String" required="true"/>
+      </operations>
+      <operations name="checkOverdue" returnType="List&lt;Loan&gt;">
+        <parameters name="referenceDate" type="LocalDate" required="true"/>
+      </operations>
+      <concepts href="#//subDomains.0/concepts.0"/>
+      <concepts href="#//subDomains.0/concepts.1"/>
+      <concepts href="#//subDomains.0/concepts.2"/>
+    </businessServices>
+    
+  </subDomains>
+  
+</conceptual:Domain>
